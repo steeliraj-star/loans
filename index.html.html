@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Loan List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 80%;
+      margin-bottom: 20px;
+    }
+    .total-box {
+      border: 1px solid #ccc;
+      padding: 10px 20px;
+      background-color: #f9f9f9;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 80%;
+      margin-bottom: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    input {
+      width: 120px;
+      margin-right: 5px;
+      padding: 3px;
+    }
+    button {
+      padding: 5px 10px;
+    }
+    .add-box {
+      margin-top: 20px;
+      border: 1px solid #ccc;
+      padding: 10px;
+      width: 400px;
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h2>Loan List</h2>
+  <div class="total-box" id="totalLeft">Total Left: $0</div>
+</div>
+
+<table id="loanTable">
+  <tr>
+    <th>#</th>
+    <th>Name</th>
+    <th>Loan</th>
+    <th>Paid (Date)</th>
+    <th>Left</th>
+  </tr>
+</table>
+
+<h3>Update Paid Amount</h3>
+<label for="row">Select Row:</label>
+<select id="row"></select>
+<br><br>
+<label>Paid Amount: $</label>
+<input type="number" id="paidInput" value="0">
+<label>Date:</label>
+<input type="date" id="dateInput">
+<button onclick="updatePaid()">Update</button>
+
+<div class="add-box">
+  <h3>Add New Loan</h3>
+  <label>Name:</label>
+  <input type="text" id="newName" placeholder="Enter name">
+  <label>Loan Amount: $</label>
+  <input type="number" id="newLoan" placeholder="Enter amount">
+  <button onclick="addNewLoan()">Add</button>
+</div>
+
+<script>
+let loans = [
+  {name: "Oybek", loan: 34400},
+  {name: "Barno", loan: 9900},
+  {name: "Dono", loan: 16900},
+  {name: "Probox", loan: 7900},
+  {name: "Islom", loan: 10300},
+  {name: "Giyos", loan: 12000},
+  {name: "Abdumalik", loan: 5700},
+  {name: "Farrux", loan: 6000},
+  {name: "Ulugbek", loan: 6000},
+  {name: "Temur Azam", loan: 3000},
+  {name: "Shokir", loan: 3000},
+  {name: "Farida Xola", loan: 3000},
+  {name: "Farida Tilla", loan: 4300},
+  {name: "Barno Bozor", loan: 1000},
+  {name: "Madina Bozor", loan: 2000},
+  {name: "Umarxon", loan: 16000},
+  {name: "Bosit Oka", loan: 4000},
+];
+
+const table = document.getElementById('loanTable');
+const rowSelect = document.getElementById('row');
+
+function renderTable() {
+  // Remove all existing rows except header
+  table.querySelectorAll('tr[data-loan]').forEach(r => r.remove());
+  rowSelect.innerHTML = '';
+  
+  // Sort loans descending
+  loans.sort((a, b) => b.loan - a.loan);
+  
+  loans.forEach((loan, index) => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-loan', loan.loan);
+    tr.setAttribute('data-paid', loan.paid || 0);
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${loan.name}</td>
+      <td>${loan.loan}$</td>
+      <td class="paid">${loan.paid ? loan.paid + "$ (" + loan.date + ")" : ''}</td>
+      <td class="left">${loan.loan - (loan.paid || 0)}$</td>
+    `;
+    table.appendChild(tr);
+
+    const option = document.createElement('option');
+    option.value = index;
+    option.text = loan.name;
+    rowSelect.appendChild(option);
+  });
+
+  updateTotalLeft();
+}
+
+function updatePaid() {
+  const rowIndex = parseInt(document.getElementById('row').value);
+  const paidAmount = parseFloat(document.getElementById('paidInput').value);
+  const dateInput = document.getElementById('dateInput').value;
+
+  if (!dateInput) return alert("Please select a date!");
+  
+  const loan = loans[rowIndex];
+  loan.paid = (loan.paid || 0) + paidAmount;
+  loan.date = formatDate(dateInput);
+
+  renderTable();
+
+  document.getElementById('paidInput').value = '';
+  document.getElementById('dateInput').value = '';
+}
+
+function addNewLoan() {
+  const name = document.getElementById('newName').value.trim();
+  const loanAmount = parseFloat(document.getElementById('newLoan').value);
+  if (!name || isNaN(loanAmount) || loanAmount <= 0) return alert("Enter valid name and loan amount");
+
+  loans.push({name: name, loan: loanAmount});
+  document.getElementById('newName').value = '';
+  document.getElementById('newLoan').value = '';
+
+  renderTable();
+}
+
+function updateTotalLeft() {
+  let totalLeft = loans.reduce((sum, l) => sum + ((l.loan || 0) - (l.paid || 0)), 0);
+  document.getElementById('totalLeft').innerText = "Total Left: $" + totalLeft;
+}
+
+function formatDate(dateInput) {
+  const dateObj = new Date(dateInput);
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const year = dateObj.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+// Initial render
+renderTable();
+</script>
+
+</body>
+</html>
